@@ -1,6 +1,6 @@
 // sd-forge-gallery-toggle
-// Adds a Show/Hide button to the generated image section (txt2img, img2img, extras)
-// so you can collapse/hide the current generated images (and live preview) with one click.
+// Adds a fixed Show/Hide button above the generated image gallery (txt2img, img2img, extras)
+// so toggling visibility never shifts the button's position.
 
 (function () {
     "use strict";
@@ -24,10 +24,10 @@
         }
     }
 
-    function applyState(tab, container, btn, banner, hidden) {
+    function applyState(container, btn, banner, hidden) {
         container.classList.toggle("sd-gallery-hidden", hidden);
         btn.classList.toggle("sd-gallery-toggle-active", hidden);
-        btn.textContent = hidden ? "\uD83D\uDC41\uFE0F Show" : "\uD83D\uDE48 Hide";
+        btn.textContent = hidden ? "\uD83D\uDC41\uFE0F Show Images" : "\uD83D\uDE48 Hide Images";
         btn.title = hidden
             ? "Show generated images"
             : "Hide generated images";
@@ -38,12 +38,14 @@
     }
 
     function attachForTab(root, tab) {
-        const btnRow = root.querySelector(`#image_buttons_${tab}`);
         const container =
             root.querySelector(`#${tab}_gallery_container`) ||
             root.querySelector(`#${tab}_gallery`);
+        const panel =
+            root.querySelector(`#${tab}_results_panel`) ||
+            (container ? container.parentNode : null);
 
-        if (!btnRow || !container) {
+        if (!container || !panel) {
             return;
         }
 
@@ -52,33 +54,39 @@
             return;
         }
 
-        // Copy button classes from an existing sibling button so it matches Forge's theme
-        const existingBtn = btnRow.querySelector("button");
+        // Copy Forge theme button classes from an existing image button if available
+        const sampleBtn = root.querySelector(`#image_buttons_${tab} button`);
         const btn = document.createElement("button");
         btn.id = btnId;
         btn.type = "button";
-        btn.className = existingBtn
-            ? existingBtn.className.replace(/\btool\b/g, "").trim() + " sd-gallery-toggle-btn"
+        btn.className = sampleBtn
+            ? sampleBtn.className.replace(/\btool\b/g, "").trim() + " sd-gallery-toggle-btn"
             : "lg secondary gradio-button sd-gallery-toggle-btn";
 
+        // Top toolbar sits above both the progress bar and the gallery so the button never moves
+        const bar = document.createElement("div");
+        bar.id = `${tab}_gallery_toggle_bar`;
+        bar.className = "sd-gallery-toggle-bar";
+        bar.appendChild(btn);
+
         // Subtle clickable banner shown in place of the hidden gallery
-        let banner = root.querySelector(`#${tab}_gallery_hidden_banner`);
-        if (!banner) {
-            banner = document.createElement("div");
-            banner.id = `${tab}_gallery_hidden_banner`;
-            banner.className = "sd-gallery-hidden-banner";
-            banner.textContent = "Images hidden \u2014 click to show";
-            banner.title = "Click to reveal generated images";
-            container.parentNode.insertBefore(banner, container);
-        }
+        const banner = document.createElement("div");
+        banner.id = `${tab}_gallery_hidden_banner`;
+        banner.className = "sd-gallery-hidden-banner";
+        banner.textContent = "Images hidden \u2014 click to show";
+        banner.title = "Click to reveal generated images";
+
+        // Insert top bar as the first element in the results panel, and banner right above the gallery
+        panel.insertBefore(bar, panel.firstChild);
+        container.parentNode.insertBefore(banner, container);
 
         let hidden = isHiddenSaved(tab);
-        applyState(tab, container, btn, banner, hidden);
+        applyState(container, btn, banner, hidden);
 
         function toggle() {
             hidden = !hidden;
             saveHidden(tab, hidden);
-            applyState(tab, container, btn, banner, hidden);
+            applyState(container, btn, banner, hidden);
         }
 
         btn.addEventListener("click", toggle);
@@ -87,8 +95,6 @@
                 toggle();
             }
         });
-
-        btnRow.appendChild(btn);
     }
 
     function initAll() {
@@ -104,7 +110,6 @@
     if (typeof onUiLoaded === "function") {
         onUiLoaded(() => {
             initAll();
-            // Also re-check if Gradio re-renders parts of the DOM
             const root = typeof gradioApp === "function" ? gradioApp() : document.body;
             if (root && typeof MutationObserver !== "undefined") {
                 const observer = new MutationObserver(() => initAll());
