@@ -1,0 +1,38 @@
+/* sd-forge-gallery-toggle */
+
+.sd-gallery-hidden {
+    display: none !important;
+}
+
+.sd-gallery-toggle-btn {
+    white-space: nowrap !important;
+    min-width: fit-content !important;
+    padding-left: 0.65em !important;
+    padding-right: 0.65em !important;
+}
+
+.sd-gallery-toggle-btn.sd-gallery-toggle-active {
+    border-color: var(--color-accent, #f97316) !important;
+    box-shadow: 0 0 0 1px var(--color-accent, #f97316) inset;
+}
+
+.sd-gallery-hidden-banner {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.25rem 1rem;
+    margin-bottom: 0.5rem;
+    border: 1px dashed var(--border-color-primary, #4b5563);
+    border-radius: var(--radius-lg, 8px);
+    background: var(--background-fill-secondary, rgba(128, 128, 128, 0.08));
+    color: var(--body-text-color-subdued, #9ca3af);
+    font-size: 0.95rem;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sd-gallery-hidden-banner:hover {
+    background: var(--background-fill-primary, rgba(128, 128, 128, 0.16));
+    color: var(--body-text-color, inherit);
+}
